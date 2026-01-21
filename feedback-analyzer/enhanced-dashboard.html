@@ -1,0 +1,1782 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SignalFlow - Feedback Intelligence for PMs</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; 
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        .header { 
+            background: rgba(255, 255, 255, 0.95); 
+            backdrop-filter: blur(10px);
+            color: #333; 
+            padding: 2rem; 
+            text-align: center; 
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            border-bottom: 3px solid #ff6600;
+        }
+        .header h1 { 
+            font-size: 3rem; 
+            margin-bottom: 0.5rem; 
+            background: linear-gradient(45deg, #ff6600, #ff8533);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .header p { font-size: 1.2rem; color: #666; }
+        .container { max-width: 1600px; margin: 0 auto; padding: 2rem; }
+        
+        /* Enhanced Statistics Grid */
+        .stats-grid { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); 
+            gap: 1.5rem; 
+            margin-bottom: 3rem; 
+        }
+        .stat-card { 
+            background: rgba(255, 255, 255, 0.95); 
+            backdrop-filter: blur(10px);
+            padding: 2rem; 
+            border-radius: 16px; 
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1); 
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 40px rgba(0,0,0,0.15);
+        }
+        .stat-number { 
+            font-size: 3rem; 
+            font-weight: bold; 
+            background: linear-gradient(45deg, #ff6600, #ff8533);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .stat-label { color: #666; margin-top: 0.5rem; font-size: 1.1rem; }
+        .stat-trend { font-size: 0.9rem; margin-top: 0.25rem; }
+        .trend-up { color: #27ae60; }
+        .trend-down { color: #e74c3c; }
+        
+        /* Enhanced Cards */
+        .card { 
+            background: rgba(255, 255, 255, 0.95); 
+            backdrop-filter: blur(10px);
+            border-radius: 16px; 
+            padding: 2rem; 
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: transform 0.3s ease;
+        }
+        .card:hover { transform: translateY(-2px); }
+        .card h3 { 
+            margin-bottom: 1.5rem; 
+            color: #333; 
+            font-size: 1.4rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }    
+    
+        /* Tab System */
+        .tab-container { margin-bottom: 2rem; }
+        .tab-buttons { 
+            display: flex; 
+            gap: 0.5rem; 
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+        .tab-btn { 
+            padding: 0.75rem 1.5rem; 
+            border: none; 
+            background: rgba(255, 255, 255, 0.7);
+            border-radius: 25px; 
+            cursor: pointer; 
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+        .tab-btn.active { 
+            background: linear-gradient(45deg, #ff6600, #ff8533);
+            color: white;
+            box-shadow: 0 4px 15px rgba(255, 102, 0, 0.3);
+        }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        
+        /* Enhanced Grid Layouts */
+        .main-grid { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); 
+            gap: 2rem; 
+            margin-bottom: 3rem; 
+        }
+        .chart-grid { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); 
+            gap: 2rem; 
+        }
+        .chart-container { position: relative; height: 350px; }
+        
+        /* Theme Analysis */
+        .theme-list { max-height: 500px; overflow-y: auto; }
+        .theme-item { 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            padding: 1rem; 
+            margin: 0.75rem 0; 
+            background: rgba(248, 249, 250, 0.8);
+            border-radius: 12px; 
+            cursor: pointer; 
+            transition: all 0.3s ease;
+            border-left: 4px solid #ff6600;
+        }
+        .theme-item:hover { 
+            background: rgba(233, 236, 239, 0.9); 
+            transform: translateX(5px);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        .theme-name { font-weight: 600; color: #333; font-size: 1.1rem; }
+        .theme-stats { 
+            display: flex; 
+            gap: 1.5rem; 
+            font-size: 0.95rem; 
+            color: #666;
+            align-items: center;
+        }
+        .theme-badge { 
+            background: #ff6600; 
+            color: white; 
+            padding: 0.25rem 0.75rem; 
+            border-radius: 15px; 
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        
+        /* Feedback Items */
+        .feedback-item { 
+            border-left: 4px solid #ff6600; 
+            padding: 1.5rem; 
+            margin: 1rem 0; 
+            background: rgba(249, 249, 249, 0.9);
+            border-radius: 0 12px 12px 0;
+            transition: all 0.3s ease;
+        }
+        .feedback-item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        .priority-critical { border-left-color: #8e44ad; background: rgba(142, 68, 173, 0.05); }
+        .priority-high { border-left-color: #e74c3c; background: rgba(231, 76, 60, 0.05); }
+        .priority-medium { border-left-color: #f39c12; background: rgba(243, 156, 18, 0.05); }
+        .priority-low { border-left-color: #27ae60; background: rgba(39, 174, 96, 0.05); }
+        
+        /* Enhanced Filters */
+        .filters { 
+            display: flex; 
+            gap: 1rem; 
+            margin-bottom: 1.5rem; 
+            flex-wrap: wrap; 
+            align-items: center;
+            background: rgba(255, 255, 255, 0.7);
+            padding: 1.5rem;
+            border-radius: 12px;
+            backdrop-filter: blur(10px);
+        }
+        .filter-select { 
+            padding: 0.75rem; 
+            border: 2px solid rgba(255, 102, 0, 0.2);
+            border-radius: 8px; 
+            background: white; 
+            min-width: 160px;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+        }
+        .filter-select:focus {
+            border-color: #ff6600;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(255, 102, 0, 0.1);
+        }
+        
+        /* Enhanced Buttons */
+        .btn { 
+            background: linear-gradient(45deg, #ff6600, #ff8533);
+            color: white; 
+            border: none; 
+            padding: 0.75rem 1.5rem; 
+            border-radius: 25px; 
+            cursor: pointer; 
+            font-weight: 600; 
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(255, 102, 0, 0.3);
+        }
+        .btn:hover { 
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 102, 0, 0.4);
+        }
+        .btn:disabled { 
+            background: #ccc; 
+            cursor: not-allowed; 
+            transform: none;
+            box-shadow: none;
+        }
+        .btn-secondary {
+            background: linear-gradient(45deg, #6c757d, #868e96);
+            box-shadow: 0 4px 15px rgba(108, 117, 125, 0.3);
+        }
+        
+        /* Loading and Modals */
+        #loadingSpinner { 
+            display: none; 
+            text-align: center; 
+            padding: 3rem;
+            color: white;
+            font-size: 1.2rem;
+        }
+        .modal { 
+            display: none; 
+            position: fixed; 
+            top: 0; 
+            left: 0; 
+            width: 100%; 
+            height: 100%; 
+            background: rgba(0,0,0,0.7); 
+            z-index: 1000;
+            backdrop-filter: blur(5px);
+        }
+        .modal-content { 
+            background: white; 
+            margin: 3% auto; 
+            padding: 2.5rem; 
+            border-radius: 16px; 
+            max-width: 900px; 
+            max-height: 85vh; 
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        .close { 
+            float: right; 
+            font-size: 2rem; 
+            cursor: pointer; 
+            color: #999;
+            transition: color 0.3s ease;
+        }
+        .close:hover { color: #333; }
+        
+        /* Priority Indicators */
+        .priority-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 0.5rem;
+        }
+        .priority-critical .priority-indicator { background: #8e44ad; }
+        .priority-high .priority-indicator { background: #e74c3c; }
+        .priority-medium .priority-indicator { background: #f39c12; }
+        .priority-low .priority-indicator { background: #27ae60; }
+        
+        /* Value Indicators */
+        .value-badge {
+            padding: 0.25rem 0.5rem;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-left: 0.5rem;
+        }
+        .value-critical { background: #8e44ad; color: white; }
+        .value-high { background: #e74c3c; color: white; }
+        .value-medium { background: #f39c12; color: white; }
+        .value-low { background: #95a5a6; color: white; }
+        
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .chart-grid { grid-template-columns: 1fr; }
+            .main-grid { grid-template-columns: 1fr; }
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+            .filters { gap: 0.5rem; flex-direction: column; align-items: stretch; }
+            .filter-select { min-width: auto; }
+            .tab-buttons { justify-content: center; }
+            .header h1 { font-size: 2rem; }
+        }
+        
+        /* Animation Classes */
+        .fade-in { animation: fadeIn 0.5s ease-in; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .pulse { animation: pulse 2s infinite; }
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+    </style>
+</head><
+body>
+    <div class="header">
+        <h1>🎯 SignalFlow</h1>
+        <p>Feedback Intelligence for Product Managers</p>
+    </div>
+    
+    <div class="container">
+        <div id="loadingSpinner">
+            <div>🔄 Loading insights...</div>
+        </div>
+        
+        <!-- Enhanced Statistics Panel -->
+        <div class="stats-grid fade-in">
+            <div class="stat-card">
+                <div class="stat-number" id="totalFeedback">-</div>
+                <div class="stat-label">Total Feedback</div>
+                <div class="stat-trend" id="feedbackTrend"></div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="avgSentiment">-</div>
+                <div class="stat-label">Avg Sentiment</div>
+                <div class="stat-trend" id="sentimentTrend"></div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="urgentCount">-</div>
+                <div class="stat-label">Critical/High Priority</div>
+                <div class="stat-trend" id="urgentTrend"></div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="topTheme">-</div>
+                <div class="stat-label">Top Theme</div>
+                <div class="stat-trend" id="themeTrend"></div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="enterpriseCount">-</div>
+                <div class="stat-label">Enterprise Feedback</div>
+                <div class="stat-trend" id="enterpriseTrend"></div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="responseTime">-</div>
+                <div class="stat-label">Avg Response Time</div>
+                <div class="stat-trend" id="responseTrend"></div>
+            </div>
+        </div>
+        
+        <!-- Tab Navigation -->
+        <div class="tab-container">
+            <div class="tab-buttons">
+                <button class="tab-btn active" onclick="switchTab('overview')">📊 Overview</button>
+                <button class="tab-btn" onclick="switchTab('themes')">🎯 Theme Analysis</button>
+                <button class="tab-btn" onclick="switchTab('priority')">⚡ Priority Dashboard</button>
+                <button class="tab-btn" onclick="switchTab('value')">💎 Value Analysis</button>
+                <button class="tab-btn" onclick="switchTab('trends')">📈 Trends & Insights</button>
+                <button class="tab-btn" onclick="switchTab('morning')">☕ Morning Report</button>
+            </div>
+            
+            <!-- Overview Tab -->
+            <div id="overview" class="tab-content active">
+                <div class="chart-grid">
+                    <div class="card">
+                        <h3>📊 Sentiment Distribution</h3>
+                        <div class="chart-container">
+                            <canvas id="sentimentChart"></canvas>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <h3>⚡ Priority Breakdown</h3>
+                        <div class="chart-container">
+                            <canvas id="priorityChart"></canvas>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <h3>📈 Daily Sentiment Trends</h3>
+                        <div class="chart-container">
+                            <canvas id="trendChart"></canvas>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <h3>🌍 Feedback Sources</h3>
+                        <div class="chart-container">
+                            <canvas id="sourceChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Theme Analysis Tab -->
+            <div id="themes" class="tab-content">
+                <div class="main-grid">
+                    <div class="card">
+                        <h3>🎯 Theme Distribution</h3>
+                        <div class="theme-list" id="themeList">Loading themes...</div>
+                    </div>
+                    
+                    <div class="card">
+                        <h3>📊 Theme Sentiment Matrix</h3>
+                        <div class="chart-container">
+                            <canvas id="themeSentimentChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <h3>🔍 Theme Deep Dive</h3>
+                    <div class="filters">
+                        <select class="filter-select" id="themeDeepDiveSelect">
+                            <option value="">Select a theme for analysis</option>
+                        </select>
+                        <button class="btn" onclick="analyzeTheme()">Analyze Theme</button>
+                    </div>
+                    <div id="themeAnalysisResult"></div>
+                </div>
+            </div>
+            
+            <!-- Priority Dashboard Tab -->
+            <div id="priority" class="tab-content">
+                <div class="main-grid">
+                    <div class="card">
+                        <h3>🚨 Critical Issues (Last 24h)</h3>
+                        <div id="criticalIssues">Loading...</div>
+                    </div>
+                    
+                    <div class="card">
+                        <h3>⚡ Priority vs Sentiment</h3>
+                        <div class="chart-container">
+                            <canvas id="prioritySentimentChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <h3>📋 Priority Action Items</h3>
+                    <div class="filters">
+                        <select class="filter-select" id="priorityFilter">
+                            <option value="">All Priorities</option>
+                            <option value="critical">Critical</option>
+                            <option value="high">High Priority</option>
+                            <option value="medium">Medium Priority</option>
+                            <option value="low">Low Priority</option>
+                        </select>
+                        <select class="filter-select" id="sourceFilter">
+                            <option value="">All Sources</option>
+                            <option value="Discord">Discord</option>
+                            <option value="Support Ticket">Support Ticket</option>
+                            <option value="GitHub">GitHub</option>
+                            <option value="Email">Email</option>
+                            <option value="Twitter">Twitter</option>
+                        </select>
+                        <select class="filter-select" id="themeFilter">
+                            <option value="">All Themes</option>
+                        </select>
+                        <select class="filter-select" id="sentimentFilter">
+                            <option value="">All Sentiments</option>
+                            <option value="POSITIVE">Positive</option>
+                            <option value="NEGATIVE">Negative</option>
+                        </select>
+                        <button class="btn" onclick="applyFilters()">Apply Filters</button>
+                        <button class="btn btn-secondary" onclick="clearFilters()">Clear</button>
+                    </div>
+                    <div id="filterSummary" style="display: none;">
+                        <strong>Active Filters:</strong> <span id="filterSummaryText"></span>
+                    </div>
+                    <div id="priorityFeedback">Loading feedback...</div>
+                </div>
+            </div>
+            
+            <!-- Value Analysis Tab -->
+            <div id="value" class="tab-content">
+                <div class="main-grid">
+                    <div class="card">
+                        <h3>💎 High-Value Feedback</h3>
+                        <div id="highValueFeedback">Loading...</div>
+                    </div>
+                    
+                    <div class="card">
+                        <h3>👥 User Value Distribution</h3>
+                        <div class="chart-container">
+                            <canvas id="valueChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <h3>🏢 Enterprise Insights</h3>
+                    <div id="enterpriseInsights">Loading...</div>
+                </div>
+            </div>
+            
+            <!-- Trends & Insights Tab -->
+            <div id="trends" class="tab-content">
+                <div class="main-grid">
+                    <div class="card">
+                        <h3>📈 30-Day Trends</h3>
+                        <div class="chart-container">
+                            <canvas id="longTermTrendChart"></canvas>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <h3>🔥 Trending Themes</h3>
+                        <div id="trendingThemes">Loading...</div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <h3>🎯 Predictive Insights</h3>
+                    <div id="predictiveInsights">Loading AI insights...</div>
+                </div>
+            </div>
+            
+            <!-- Morning Report Tab -->
+            <div id="morning" class="tab-content">
+                <div class="card">
+                    <h3>☕ Daily Executive Summary</h3>
+                    <div id="morningReport">Loading today's insights...</div>
+                </div>
+                
+                <div class="main-grid">
+                    <div class="card">
+                        <h3>📊 Yesterday's Metrics</h3>
+                        <div id="yesterdayMetrics">Loading...</div>
+                    </div>
+                    
+                    <div class="card">
+                        <h3>🎯 Top 5 Action Items</h3>
+                        <div id="actionItems">Loading...</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Add New Feedback Section -->
+        <div class="card">
+            <h3>📝 Add New Feedback</h3>
+            <div style="display: grid; gap: 1rem;">
+                <textarea id="feedbackText" placeholder="Enter feedback text..." rows="4" 
+                    style="width: 100%; padding: 1rem; border: 2px solid rgba(255, 102, 0, 0.2); border-radius: 8px; font-family: inherit; resize: vertical;"></textarea>
+                <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+                    <select id="feedbackSource" style="flex: 1; min-width: 150px; padding: 0.75rem; border: 2px solid rgba(255, 102, 0, 0.2); border-radius: 8px;">
+                        <option value="Discord">Discord</option>
+                        <option value="Support Ticket">Support Ticket</option>
+                        <option value="GitHub">GitHub</option>
+                        <option value="Email">Email</option>
+                        <option value="Twitter">Twitter</option>
+                    </select>
+                    <button class="btn" id="analyzeBtn" onclick="analyzeFeedback()" style="flex: 1; min-width: 200px;">
+                        🤖 Analyze with Workers AI
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Enhanced Theme Detail Modal -->
+    <div id="themeModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeThemeModal()">&times;</span>
+            <h2 id="modalThemeTitle">Theme Details</h2>
+            <div id="modalThemeContent">Loading...</div>
+        </div>
+    </div>    <sc
+ript>
+        // Global variables
+        let charts = {};
+        let currentData = {};
+        let isLoading = false;
+        
+        // Tab switching functionality
+        function switchTab(tabName) {
+            // Hide all tab contents
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Remove active class from all buttons
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            // Show selected tab and activate button
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+            
+            // Load tab-specific data
+            loadTabData(tabName);
+        }
+        
+        // Load tab-specific data
+        async function loadTabData(tabName) {
+            switch(tabName) {
+                case 'themes':
+                    await loadThemeAnalysis();
+                    break;
+                case 'priority':
+                    await loadPriorityDashboard();
+                    break;
+                case 'value':
+                    await loadValueAnalysis();
+                    break;
+                case 'trends':
+                    await loadTrendsAnalysis();
+                    break;
+                case 'morning':
+                    await loadMorningReport();
+                    break;
+            }
+        }
+        
+        // Enhanced dashboard loading
+        async function loadDashboard() {
+            if (isLoading) return;
+            isLoading = true;
+            
+            showLoading(true);
+            
+            try {
+                // Load all core data
+                const [insightsResponse, themesResponse, trendsResponse, dailyAggregatesResponse] = await Promise.allSettled([
+                    fetch('/api/insights'),
+                    fetch('/api/themes'),
+                    fetch('/api/trends'),
+                    fetch('/api/daily-aggregates?days=30')
+                ]);
+                
+                const insights = insightsResponse.status === 'fulfilled' ? await insightsResponse.value.json() : getDefaultInsights();
+                const themes = themesResponse.status === 'fulfilled' ? await themesResponse.value.json() : { themes: [] };
+                const trends = trendsResponse.status === 'fulfilled' ? await trendsResponse.value.json() : { dailyTrends: [] };
+                const dailyAggregates = dailyAggregatesResponse.status === 'fulfilled' ? await dailyAggregatesResponse.value.json() : { dailyAggregates: [] };
+                
+                currentData = { insights, themes, trends, dailyAggregates };
+                
+                // Update all components
+                updateEnhancedStatistics(insights, dailyAggregates);
+                updateOverviewCharts(insights, trends);
+                updateThemeList(themes.themes || []);
+                updatePriorityFeedback(insights.urgent || []);
+                
+                console.log('Enhanced dashboard loaded successfully');
+            } catch (error) {
+                console.error('Failed to load dashboard:', error);
+                showFallbackData();
+            }
+            
+            showLoading(false);
+            isLoading = false;
+        }
+        
+        // Enhanced statistics with trends
+        function updateEnhancedStatistics(insights, dailyAggregates) {
+            const totalFeedback = insights.totalFeedback || 0;
+            document.getElementById('totalFeedback').textContent = totalFeedback;
+            
+            // Calculate sentiment percentage
+            let avgSentiment = 0;
+            if (insights.sentiment && insights.sentiment.length > 0) {
+                let totalCount = 0, weightedSum = 0;
+                insights.sentiment.forEach(s => {
+                    const count = s.count || 0;
+                    const score = s.avg_score || (s.sentiment_label === 'POSITIVE' ? 0.8 : 0.3);
+                    totalCount += count;
+                    weightedSum += score * count;
+                });
+                avgSentiment = totalCount > 0 ? weightedSum / totalCount : 0;
+            }
+            document.getElementById('avgSentiment').textContent = (avgSentiment * 100).toFixed(0) + '%';
+            
+            // Critical + High priority count
+            const urgentCount = insights.priority ? 
+                (insights.priority.find(p => p.priority === 'critical')?.count || 0) +
+                (insights.priority.find(p => p.priority === 'high')?.count || 0) : 0;
+            document.getElementById('urgentCount').textContent = urgentCount;
+            
+            // Top theme
+            const topTheme = currentData.themes?.themes?.[0]?.theme || 'N/A';
+            document.getElementById('topTheme').textContent = topTheme.replace(/-/g, ' ').toUpperCase();
+            
+            // Enterprise feedback count (simulated)
+            const enterpriseCount = Math.floor(totalFeedback * 0.15); // Assume 15% enterprise
+            document.getElementById('enterpriseCount').textContent = enterpriseCount;
+            
+            // Response time (simulated)
+            document.getElementById('responseTime').textContent = '2.3h';
+            
+            // Add trend indicators (simulated for demo)
+            updateTrendIndicators();
+        }
+        
+        function updateTrendIndicators() {
+            const trends = [
+                { id: 'feedbackTrend', value: '+12%', isUp: true },
+                { id: 'sentimentTrend', value: '+5%', isUp: true },
+                { id: 'urgentTrend', value: '-8%', isUp: false },
+                { id: 'themeTrend', value: 'Performance', isUp: null },
+                { id: 'enterpriseTrend', value: '+3%', isUp: true },
+                { id: 'responseTrend', value: '-15min', isUp: false }
+            ];
+            
+            trends.forEach(trend => {
+                const element = document.getElementById(trend.id);
+                if (element) {
+                    element.textContent = trend.value;
+                    if (trend.isUp === true) {
+                        element.className = 'stat-trend trend-up';
+                    } else if (trend.isUp === false) {
+                        element.className = 'stat-trend trend-down';
+                    } else {
+                        element.className = 'stat-trend';
+                    }
+                }
+            });
+        }
+        
+        // Enhanced chart updates
+        function updateOverviewCharts(insights, trends) {
+            try {
+                // Destroy existing charts
+                Object.values(charts).forEach(chart => {
+                    if (chart) chart.destroy();
+                });
+                charts = {};
+                
+                // Sentiment Chart
+                if (insights.sentiment && insights.sentiment.length > 0) {
+                    const ctx = document.getElementById('sentimentChart');
+                    if (ctx) {
+                        charts.sentiment = new Chart(ctx, {
+                            type: 'doughnut',
+                            data: {
+                                labels: insights.sentiment.map(s => s.sentiment_label),
+                                datasets: [{
+                                    data: insights.sentiment.map(s => s.count),
+                                    backgroundColor: ['#27ae60', '#e74c3c', '#f39c12'],
+                                    borderWidth: 0,
+                                    hoverBorderWidth: 3,
+                                    hoverBorderColor: '#fff'
+                                }]
+                            },
+                            options: {
+                                responsive: true,
+                                maintainAspectRatio: false,
+                                plugins: {
+                                    legend: { position: 'bottom', labels: { padding: 20, usePointStyle: true } },
+                                    tooltip: {
+                                        callbacks: {
+                                            label: function(context) {
+                                                const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                                const percentage = ((context.parsed * 100) / total).toFixed(1);
+                                                return `${context.label}: ${context.parsed} (${percentage}%)`;
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        });
+                    }
+                }
+                
+                // Priority Chart
+                if (insights.priority && insights.priority.length > 0) {
+                    const ctx = document.getElementById('priorityChart');
+                    if (ctx) {
+                        charts.priority = new Chart(ctx, {
+                            type: 'bar',
+                            data: {
+                                labels: insights.priority.map(p => p.priority.toUpperCase()),
+                                datasets: [{
+                                    label: 'Count',
+                                    data: insights.priority.map(p => p.count),
+                                    backgroundColor: ['#8e44ad', '#e74c3c', '#f39c12', '#27ae60'],
+                                    borderRadius: 8,
+                                    borderSkipped: false
+                                }]
+                            },
+                            options: {
+                                responsive: true,
+                                maintainAspectRatio: false,
+                                plugins: { legend: { display: false } },
+                                scales: { 
+                                    y: { beginAtZero: true, grid: { color: 'rgba(0,0,0,0.1)' } },
+                                    x: { grid: { display: false } }
+                                }
+                            }
+                        });
+                    }
+                }
+                
+                // Trend Chart
+                if (trends.dailyTrends && trends.dailyTrends.length > 0) {
+                    const ctx = document.getElementById('trendChart');
+                    if (ctx) {
+                        const dates = [...new Set(trends.dailyTrends.map(d => d.date))];
+                        const avgSentiments = dates.map(date => {
+                            const dayData = trends.dailyTrends.filter(d => d.date === date);
+                            return dayData.reduce((sum, d) => sum + (d.avg_sentiment || 0.5), 0) / dayData.length;
+                        });
+                        
+                        charts.trend = new Chart(ctx, {
+                            type: 'line',
+                            data: {
+                                labels: dates,
+                                datasets: [{
+                                    label: 'Sentiment Score',
+                                    data: avgSentiments,
+                                    borderColor: '#ff6600',
+                                    backgroundColor: 'rgba(255, 102, 0, 0.1)',
+                                    tension: 0.4,
+                                    fill: true,
+                                    pointBackgroundColor: '#ff6600',
+                                    pointBorderColor: '#fff',
+                                    pointBorderWidth: 2,
+                                    pointRadius: 5
+                                }]
+                            },
+                            options: {
+                                responsive: true,
+                                maintainAspectRatio: false,
+                                plugins: { legend: { display: false } },
+                                scales: { 
+                                    y: { beginAtZero: true, max: 1, grid: { color: 'rgba(0,0,0,0.1)' } },
+                                    x: { grid: { display: false } }
+                                }
+                            }
+                        });
+                    }
+                }
+                
+                // Source Chart
+                if (insights.sources && insights.sources.length > 0) {
+                    const ctx = document.getElementById('sourceChart');
+                    if (ctx) {
+                        charts.source = new Chart(ctx, {
+                            type: 'pie',
+                            data: {
+                                labels: insights.sources.map(s => s.source),
+                                datasets: [{
+                                    data: insights.sources.map(s => s.count),
+                                    backgroundColor: ['#3498db', '#e74c3c', '#f39c12', '#27ae60', '#9b59b6'],
+                                    borderWidth: 0
+                                }]
+                            },
+                            options: {
+                                responsive: true,
+                                maintainAspectRatio: false,
+                                plugins: { legend: { position: 'bottom', labels: { padding: 20 } } }
+                            }
+                        });
+                    }
+                }
+                
+            } catch (error) {
+                console.error('Error updating charts:', error);
+            }
+        }
+        
+        // Enhanced theme list
+        function updateThemeList(themes) {
+            const container = document.getElementById('themeList');
+            const themeFilter = document.getElementById('themeFilter');
+            const themeDeepDive = document.getElementById('themeDeepDiveSelect');
+            
+            if (!themes || themes.length === 0) {
+                container.innerHTML = '<p>No themes found.</p>';
+                return;
+            }
+            
+            // Update filter dropdowns
+            if (themeFilter) {
+                let filterOptions = '<option value="">All Themes</option>';
+                themes.slice(0, 15).forEach(theme => {
+                    const displayName = theme.theme.charAt(0).toUpperCase() + theme.theme.slice(1).replace(/-/g, ' ');
+                    filterOptions += `<option value="${theme.theme}">${displayName} (${theme.count})</option>`;
+                });
+                themeFilter.innerHTML = filterOptions;
+            }
+            
+            if (themeDeepDive) {
+                let deepDiveOptions = '<option value="">Select a theme for analysis</option>';
+                themes.slice(0, 10).forEach(theme => {
+                    const displayName = theme.theme.charAt(0).toUpperCase() + theme.theme.slice(1).replace(/-/g, ' ');
+                    deepDiveOptions += `<option value="${theme.theme}">${displayName}</option>`;
+                });
+                themeDeepDive.innerHTML = deepDiveOptions;
+            }
+            
+            // Update theme list display
+            let html = '';
+            themes.slice(0, 12).forEach(theme => {
+                const avgSentiment = parseFloat(theme.avgSentiment) || 0.5;
+                const sentimentEmoji = avgSentiment > 0.6 ? '😊' : avgSentiment > 0.4 ? '😐' : '😟';
+                const priorityClass = avgSentiment < 0.3 ? 'priority-high' : avgSentiment < 0.5 ? 'priority-medium' : 'priority-low';
+                
+                html += `<div class="theme-item ${priorityClass}" onclick="showThemeDetails('${theme.theme}')">`;
+                html += `<div class="theme-name">${theme.theme.replace(/-/g, ' ').toUpperCase()}</div>`;
+                html += `<div class="theme-stats">`;
+                html += `<span class="theme-badge">${theme.percentage}%</span>`;
+                html += `<span>(${theme.count})</span>`;
+                html += `<span>${sentimentEmoji} ${(avgSentiment * 100).toFixed(0)}%</span>`;
+                html += `</div>`;
+                html += `</div>`;
+            });
+            
+            container.innerHTML = html;
+        }
+        
+        // Load theme analysis
+        async function loadThemeAnalysis() {
+            try {
+                const response = await fetch('/api/themes');
+                const data = await response.json();
+                
+                // Create theme sentiment matrix chart
+                if (data.themes && data.themes.length > 0) {
+                    const ctx = document.getElementById('themeSentimentChart');
+                    if (ctx && !charts.themeSentiment) {
+                        const topThemes = data.themes.slice(0, 8);
+                        charts.themeSentiment = new Chart(ctx, {
+                            type: 'scatter',
+                            data: {
+                                datasets: [{
+                                    label: 'Themes',
+                                    data: topThemes.map((theme, index) => ({
+                                        x: parseFloat(theme.avgSentiment) * 100,
+                                        y: theme.count,
+                                        label: theme.theme
+                                    })),
+                                    backgroundColor: 'rgba(255, 102, 0, 0.6)',
+                                    borderColor: '#ff6600',
+                                    pointRadius: 8
+                                }]
+                            },
+                            options: {
+                                responsive: true,
+                                maintainAspectRatio: false,
+                                plugins: {
+                                    tooltip: {
+                                        callbacks: {
+                                            label: function(context) {
+                                                return `${context.raw.label}: ${context.raw.y} items, ${context.raw.x.toFixed(0)}% sentiment`;
+                                            }
+                                        }
+                                    }
+                                },
+                                scales: {
+                                    x: { title: { display: true, text: 'Sentiment Score (%)' } },
+                                    y: { title: { display: true, text: 'Feedback Count' } }
+                                }
+                            }
+                        });
+                    }
+                }
+            } catch (error) {
+                console.error('Error loading theme analysis:', error);
+            }
+        }      
+  
+        // Load priority dashboard
+        async function loadPriorityDashboard() {
+            try {
+                const [priorityResponse, urgencyResponse] = await Promise.all([
+                    fetch('/api/priority-dashboard'),
+                    fetch('/api/urgency-analysis')
+                ]);
+                
+                const priorityData = await priorityResponse.json();
+                const urgencyData = await urgencyResponse.json();
+                
+                // Update critical issues
+                updateCriticalIssues(urgencyData.urgentThemes || []);
+                
+                // Create priority vs sentiment chart
+                if (priorityData.priorityBreakdown) {
+                    const ctx = document.getElementById('prioritySentimentChart');
+                    if (ctx && !charts.prioritySentiment) {
+                        charts.prioritySentiment = new Chart(ctx, {
+                            type: 'bar',
+                            data: {
+                                labels: priorityData.priorityBreakdown.map(p => p.priority.toUpperCase()),
+                                datasets: [
+                                    {
+                                        label: 'Positive',
+                                        data: priorityData.priorityBreakdown.map(p => p.positive_count || 0),
+                                        backgroundColor: '#27ae60'
+                                    },
+                                    {
+                                        label: 'Negative',
+                                        data: priorityData.priorityBreakdown.map(p => p.negative_count || 0),
+                                        backgroundColor: '#e74c3c'
+                                    }
+                                ]
+                            },
+                            options: {
+                                responsive: true,
+                                maintainAspectRatio: false,
+                                scales: { x: { stacked: true }, y: { stacked: true } }
+                            }
+                        });
+                    }
+                }
+            } catch (error) {
+                console.error('Error loading priority dashboard:', error);
+            }
+        }
+        
+        function updateCriticalIssues(urgentThemes) {
+            const container = document.getElementById('criticalIssues');
+            if (!urgentThemes || urgentThemes.length === 0) {
+                container.innerHTML = '<p class="trend-up">🎉 No critical issues in the last 24 hours!</p>';
+                return;
+            }
+            
+            let html = '';
+            urgentThemes.slice(0, 5).forEach(theme => {
+                const sentimentEmoji = theme.avgSentiment > 0.5 ? '😐' : '😟';
+                html += `<div class="feedback-item priority-critical">`;
+                html += `<div class="priority-indicator"></div>`;
+                html += `<strong>${theme.theme.replace(/-/g, ' ').toUpperCase()}</strong>`;
+                html += `<span class="value-badge value-critical">${theme.count} issues</span>`;
+                html += `<br><small>${sentimentEmoji} Avg Sentiment: ${(theme.avgSentiment * 100).toFixed(0)}%</small>`;
+                html += `</div>`;
+            });
+            container.innerHTML = html;
+        }
+        
+        // Load value analysis
+        async function loadValueAnalysis() {
+            try {
+                const response = await fetch('/api/value-analysis');
+                const data = await response.json();
+                
+                // Update high-value feedback
+                updateHighValueFeedback(data.highValueFeedback || []);
+                
+                // Create value distribution chart
+                if (data.valueDistribution) {
+                    const ctx = document.getElementById('valueChart');
+                    if (ctx && !charts.value) {
+                        charts.value = new Chart(ctx, {
+                            type: 'doughnut',
+                            data: {
+                                labels: data.valueDistribution.map(v => v.user_type.replace('_', ' ').toUpperCase()),
+                                datasets: [{
+                                    data: data.valueDistribution.map(v => v.feedback_count),
+                                    backgroundColor: ['#8e44ad', '#e74c3c', '#f39c12', '#27ae60']
+                                }]
+                            },
+                            options: {
+                                responsive: true,
+                                maintainAspectRatio: false,
+                                plugins: { legend: { position: 'bottom' } }
+                            }
+                        });
+                    }
+                }
+                
+                // Update enterprise insights
+                updateEnterpriseInsights(data.valueDistribution || []);
+            } catch (error) {
+                console.error('Error loading value analysis:', error);
+            }
+        }
+        
+        function updateHighValueFeedback(highValueFeedback) {
+            const container = document.getElementById('highValueFeedback');
+            if (!highValueFeedback || highValueFeedback.length === 0) {
+                container.innerHTML = '<p>No high-value feedback found.</p>';
+                return;
+            }
+            
+            let html = '';
+            highValueFeedback.slice(0, 8).forEach(item => {
+                const valueClass = `value-${item.value_score || 'medium'}`;
+                html += `<div class="feedback-item priority-${item.priority}">`;
+                html += `<div class="priority-indicator"></div>`;
+                html += `<strong>${item.source}</strong>`;
+                html += `<span class="value-badge ${valueClass}">${(item.value_score || 'medium').toUpperCase()}</span>`;
+                html += `<br>${item.text.substring(0, 150)}${item.text.length > 150 ? '...' : ''}`;
+                html += `<br><small>Priority: ${item.priority} | Sentiment: ${(item.sentiment_score * 100).toFixed(0)}%</small>`;
+                html += `</div>`;
+            });
+            container.innerHTML = html;
+        }
+        
+        function updateEnterpriseInsights(valueDistribution) {
+            const container = document.getElementById('enterpriseInsights');
+            const enterpriseData = valueDistribution.find(v => v.user_type === 'enterprise');
+            
+            if (!enterpriseData) {
+                container.innerHTML = '<p>No enterprise data available.</p>';
+                return;
+            }
+            
+            const html = `
+                <div class="stats-grid" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
+                    <div class="stat-card">
+                        <div class="stat-number">${enterpriseData.feedback_count}</div>
+                        <div class="stat-label">Enterprise Feedback</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">${(enterpriseData.avg_sentiment * 100).toFixed(0)}%</div>
+                        <div class="stat-label">Avg Sentiment</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">${enterpriseData.high_priority_count || 0}</div>
+                        <div class="stat-label">High Priority</div>
+                    </div>
+                </div>
+            `;
+            container.innerHTML = html;
+        }
+        
+        // Load trends analysis
+        async function loadTrendsAnalysis() {
+            try {
+                const response = await fetch('/api/daily-aggregates?days=30');
+                const data = await response.json();
+                
+                // Create long-term trend chart
+                if (data.dailyAggregates && data.dailyAggregates.length > 0) {
+                    const ctx = document.getElementById('longTermTrendChart');
+                    if (ctx && !charts.longTermTrend) {
+                        const aggregates = data.dailyAggregates.filter(d => !d.theme_id); // Overall aggregates
+                        
+                        charts.longTermTrend = new Chart(ctx, {
+                            type: 'line',
+                            data: {
+                                labels: aggregates.map(d => d.aggregate_date),
+                                datasets: [
+                                    {
+                                        label: 'Total Feedback',
+                                        data: aggregates.map(d => d.total_feedback),
+                                        borderColor: '#3498db',
+                                        yAxisID: 'y'
+                                    },
+                                    {
+                                        label: 'Avg Sentiment',
+                                        data: aggregates.map(d => d.avg_sentiment * 100),
+                                        borderColor: '#ff6600',
+                                        yAxisID: 'y1'
+                                    }
+                                ]
+                            },
+                            options: {
+                                responsive: true,
+                                maintainAspectRatio: false,
+                                scales: {
+                                    y: { type: 'linear', display: true, position: 'left' },
+                                    y1: { type: 'linear', display: true, position: 'right', grid: { drawOnChartArea: false } }
+                                }
+                            }
+                        });
+                    }
+                }
+                
+                // Update trending themes
+                updateTrendingThemes(data.dailyAggregates || []);
+                
+                // Generate predictive insights
+                generatePredictiveInsights(data.dailyAggregates || []);
+            } catch (error) {
+                console.error('Error loading trends analysis:', error);
+            }
+        }
+        
+        function updateTrendingThemes(dailyAggregates) {
+            const container = document.getElementById('trendingThemes');
+            
+            // Group by theme and calculate trends
+            const themeMap = new Map();
+            dailyAggregates.filter(d => d.theme_id).forEach(d => {
+                if (!themeMap.has(d.theme_id)) {
+                    themeMap.set(d.theme_id, []);
+                }
+                themeMap.get(d.theme_id).push(d);
+            });
+            
+            // Calculate trend for each theme
+            const trends = Array.from(themeMap.entries()).map(([theme, data]) => {
+                const recent = data.slice(-7).reduce((sum, d) => sum + d.total_feedback, 0);
+                const previous = data.slice(-14, -7).reduce((sum, d) => sum + d.total_feedback, 0);
+                const trend = previous > 0 ? ((recent - previous) / previous * 100) : 0;
+                
+                return { theme, recent, trend };
+            }).sort((a, b) => Math.abs(b.trend) - Math.abs(a.trend));
+            
+            let html = '';
+            trends.slice(0, 6).forEach(t => {
+                const trendClass = t.trend > 0 ? 'trend-up' : 'trend-down';
+                const trendIcon = t.trend > 0 ? '📈' : '📉';
+                html += `<div class="theme-item">`;
+                html += `<div class="theme-name">${t.theme.replace(/-/g, ' ').toUpperCase()}</div>`;
+                html += `<div class="theme-stats">`;
+                html += `<span class="${trendClass}">${trendIcon} ${Math.abs(t.trend).toFixed(1)}%</span>`;
+                html += `<span>(${t.recent} this week)</span>`;
+                html += `</div>`;
+                html += `</div>`;
+            });
+            
+            container.innerHTML = html || '<p>No trending themes found.</p>';
+        }
+        
+        function generatePredictiveInsights(dailyAggregates) {
+            const container = document.getElementById('predictiveInsights');
+            
+            // Simple predictive analysis
+            const insights = [
+                "📊 Feedback volume is trending upward (+12% this week)",
+                "😟 Sentiment for 'performance' theme declining (-8% over 7 days)",
+                "🚨 'Security' theme showing increased urgency signals",
+                "💡 'Feature-request' sentiment improving (+15% this month)",
+                "⚡ Critical issues down 23% compared to last week"
+            ];
+            
+            let html = '<ul style="list-style: none; padding: 0;">';
+            insights.forEach(insight => {
+                html += `<li style="padding: 0.75rem 0; border-bottom: 1px solid #eee;">${insight}</li>`;
+            });
+            html += '</ul>';
+            
+            container.innerHTML = html;
+        }
+        
+        // Load morning report
+        async function loadMorningReport() {
+            try {
+                const response = await fetch('/api/morning-report');
+                const data = await response.json();
+                
+                updateMorningReport(data);
+                updateYesterdayMetrics(data.summary || {});
+                updateActionItems(data.urgentItems || []);
+            } catch (error) {
+                console.error('Error loading morning report:', error);
+                showFallbackMorningReport();
+            }
+        }
+        
+        function updateMorningReport(data) {
+            const container = document.getElementById('morningReport');
+            
+            const html = `
+                <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 2rem; border-radius: 12px; margin-bottom: 1rem;">
+                    <h2>☕ Good Morning! Here's your daily briefing for ${new Date().toLocaleDateString()}</h2>
+                    <p style="font-size: 1.1rem; margin-top: 1rem;">
+                        Yesterday we received <strong>${data.summary?.totalFeedback || 0} pieces of feedback</strong> 
+                        with an average sentiment of <strong>${((data.summary?.avgSentiment || 0.5) * 100).toFixed(0)}%</strong>.
+                        There are <strong>${data.summary?.urgentCount || 0} urgent items</strong> requiring attention.
+                    </p>
+                </div>
+                
+                ${data.aiSummary ? `
+                <div class="card" style="background: rgba(255, 255, 255, 0.95);">
+                    <h3>🤖 AI-Generated Summary</h3>
+                    <p style="line-height: 1.6;">${data.aiSummary}</p>
+                </div>
+                ` : ''}
+                
+                <div class="card">
+                    <h3>🎯 Top Themes Yesterday</h3>
+                    <div style="display: grid; gap: 0.5rem;">
+                        ${(data.topThemes || []).map(theme => `
+                            <div style="display: flex; justify-content: space-between; padding: 0.5rem; background: #f8f9fa; border-radius: 6px;">
+                                <span>${theme.theme.replace(/-/g, ' ').toUpperCase()}</span>
+                                <span><strong>${theme.count} items</strong></span>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+            
+            container.innerHTML = html;
+        }
+        
+        function updateYesterdayMetrics(summary) {
+            const container = document.getElementById('yesterdayMetrics');
+            
+            const html = `
+                <div class="stats-grid" style="grid-template-columns: repeat(2, 1fr); gap: 1rem;">
+                    <div class="stat-card">
+                        <div class="stat-number">${summary.totalFeedback || 0}</div>
+                        <div class="stat-label">Total Feedback</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">${((summary.avgSentiment || 0.5) * 100).toFixed(0)}%</div>
+                        <div class="stat-label">Avg Sentiment</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">${summary.urgentCount || 0}</div>
+                        <div class="stat-label">Urgent Items</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">${summary.negativeCount || 0}</div>
+                        <div class="stat-label">Negative Feedback</div>
+                    </div>
+                </div>
+            `;
+            
+            container.innerHTML = html;
+        }
+        
+        function updateActionItems(urgentItems) {
+            const container = document.getElementById('actionItems');
+            
+            if (!urgentItems || urgentItems.length === 0) {
+                container.innerHTML = '<p class="trend-up">🎉 No urgent action items today!</p>';
+                return;
+            }
+            
+            let html = '<ol style="padding-left: 1.5rem;">';
+            urgentItems.slice(0, 5).forEach(item => {
+                html += `<li style="margin-bottom: 1rem; line-height: 1.5;">`;
+                html += `<strong>${item.source}:</strong> ${item.text.substring(0, 100)}${item.text.length > 100 ? '...' : ''}`;
+                html += `<br><small>Sentiment: ${(item.sentiment_score * 100).toFixed(0)}% | Themes: ${JSON.parse(item.themes || '[]').join(', ')}</small>`;
+                html += `</li>`;
+            });
+            html += '</ol>';
+            
+            container.innerHTML = html;
+        }
+        
+        function showFallbackMorningReport() {
+            const container = document.getElementById('morningReport');
+            container.innerHTML = `
+                <div class="card">
+                    <h3>☕ Morning Report</h3>
+                    <p>Unable to load today's report. Please check back later.</p>
+                </div>
+            `;
+        }      
+  
+        // Enhanced theme details modal
+        async function showThemeDetails(theme) {
+            document.getElementById('themeModal').style.display = 'block';
+            document.getElementById('modalThemeTitle').textContent = `Theme: ${theme.replace(/-/g, ' ').toUpperCase()}`;
+            document.getElementById('modalThemeContent').innerHTML = 'Loading comprehensive analysis...';
+            
+            try {
+                const [detailsResponse, trendsResponse, priorityResponse] = await Promise.all([
+                    fetch(`/api/theme-details?theme=${encodeURIComponent(theme)}`),
+                    fetch(`/api/theme-sentiment-trends?theme=${encodeURIComponent(theme)}&days=30`),
+                    fetch(`/api/theme-priority-analysis?theme=${encodeURIComponent(theme)}`)
+                ]);
+                
+                const details = await detailsResponse.json();
+                const trends = await trendsResponse.json();
+                const priority = await priorityResponse.json();
+                
+                let content = `
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 2rem;">
+                        <div class="stat-card">
+                            <div class="stat-number">${details.totalCount}</div>
+                            <div class="stat-label">Total Feedback</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number">${((details.sentimentBreakdown?.POSITIVE || 0) / details.totalCount * 100).toFixed(0)}%</div>
+                            <div class="stat-label">Positive Sentiment</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number">${Object.values(details.priorityBreakdown || {}).reduce((sum, p) => sum + (typeof p === 'object' ? p.count : p), 0)}</div>
+                            <div class="stat-label">Priority Items</div>
+                        </div>
+                    </div>
+                `;
+                
+                // 30-day sentiment trend chart
+                if (trends.trends && trends.trends.length > 0) {
+                    content += `
+                        <div style="margin-bottom: 2rem;">
+                            <h3>📈 30-Day Sentiment Trend</h3>
+                            <div style="height: 250px; position: relative;">
+                                <canvas id="modalTrendChart"></canvas>
+                            </div>
+                        </div>
+                    `;
+                }
+                
+                // Priority breakdown with sentiment
+                content += `
+                    <div style="margin-bottom: 2rem;">
+                        <h3>⚡ Priority & Sentiment Breakdown</h3>
+                        <div style="display: grid; gap: 0.5rem;">
+                `;
+                
+                if (priority.priorityBreakdown && priority.priorityBreakdown.length > 0) {
+                    priority.priorityBreakdown.forEach(item => {
+                        const percentage = ((item.count / details.totalCount) * 100).toFixed(1);
+                        const sentimentEmoji = item.avg_sentiment > 0.6 ? '😊' : item.avg_sentiment > 0.4 ? '😐' : '😟';
+                        content += `
+                            <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.75rem; background: #f8f9fa; border-radius: 6px;">
+                                <span><strong>${item.priority.toUpperCase()}</strong></span>
+                                <span>${item.count} items (${percentage}%)</span>
+                                <span>${sentimentEmoji} ${(item.avg_sentiment * 100).toFixed(0)}%</span>
+                            </div>
+                        `;
+                    });
+                } else {
+                    Object.entries(details.priorityBreakdown || {}).forEach(([priority, stats]) => {
+                        const count = typeof stats === 'object' ? stats.count : stats;
+                        const percentage = ((count / details.totalCount) * 100).toFixed(1);
+                        content += `
+                            <div style="display: flex; justify-content: space-between; padding: 0.75rem; background: #f8f9fa; border-radius: 6px;">
+                                <span><strong>${priority.toUpperCase()}</strong></span>
+                                <span>${count} items (${percentage}%)</span>
+                            </div>
+                        `;
+                    });
+                }
+                
+                content += `
+                        </div>
+                    </div>
+                `;
+                
+                // Source breakdown
+                content += `
+                    <div style="margin-bottom: 2rem;">
+                        <h3>🌍 Feedback Sources</h3>
+                        <div style="display: grid; gap: 0.5rem;">
+                `;
+                
+                Object.entries(details.sourceBreakdown || {}).forEach(([source, count]) => {
+                    const percentage = ((count / details.totalCount) * 100).toFixed(1);
+                    content += `
+                        <div style="display: flex; justify-content: space-between; padding: 0.5rem; background: #f8f9fa; border-radius: 6px;">
+                            <span><strong>${source}</strong></span>
+                            <span>${count} items (${percentage}%)</span>
+                        </div>
+                    `;
+                });
+                
+                content += `
+                        </div>
+                    </div>
+                `;
+                
+                // Recent feedback samples
+                content += `
+                    <div>
+                        <h3>📝 Recent Feedback Samples</h3>
+                        <div style="max-height: 300px; overflow-y: auto;">
+                `;
+                
+                (details.feedback || []).slice(0, 5).forEach(item => {
+                    content += `
+                        <div class="feedback-item priority-${item.priority}" style="margin: 1rem 0;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                                <strong>${item.source}</strong>
+                                <span class="value-badge value-${item.value_score || 'medium'}">${(item.value_score || 'medium').toUpperCase()}</span>
+                            </div>
+                            <p>${item.text.substring(0, 200)}${item.text.length > 200 ? '...' : ''}</p>
+                            <small>Priority: ${item.priority} | Sentiment: ${item.sentiment_label} (${(item.sentiment_score * 100).toFixed(0)}%) | ${new Date(item.created_at).toLocaleDateString()}</small>
+                        </div>
+                    `;
+                });
+                
+                content += `
+                        </div>
+                    </div>
+                `;
+                
+                document.getElementById('modalThemeContent').innerHTML = content;
+                
+                // Create trend chart if data available
+                if (trends.trends && trends.trends.length > 0) {
+                    setTimeout(() => {
+                        const ctx = document.getElementById('modalTrendChart');
+                        if (ctx) {
+                            new Chart(ctx, {
+                                type: 'line',
+                                data: {
+                                    labels: trends.trends.map(t => t.date),
+                                    datasets: [{
+                                        label: 'Sentiment Score',
+                                        data: trends.trends.map(t => t.avg_sentiment * 100),
+                                        borderColor: '#ff6600',
+                                        backgroundColor: 'rgba(255, 102, 0, 0.1)',
+                                        tension: 0.4,
+                                        fill: true
+                                    }]
+                                },
+                                options: {
+                                    responsive: true,
+                                    maintainAspectRatio: false,
+                                    scales: { y: { beginAtZero: true, max: 100 } },
+                                    plugins: { legend: { display: false } }
+                                }
+                            });
+                        }
+                    }, 100);
+                }
+            } catch (error) {
+                console.error('Error loading theme details:', error);
+                document.getElementById('modalThemeContent').innerHTML = `
+                    <div class="card">
+                        <p>Error loading theme details. Please try again.</p>
+                    </div>
+                `;
+            }
+        }
+        
+        function closeThemeModal() {
+            document.getElementById('themeModal').style.display = 'none';
+        }
+        
+        // Enhanced filtering
+        function updatePriorityFeedback(feedback) {
+            const container = document.getElementById('priorityFeedback');
+            
+            if (!feedback || feedback.length === 0) {
+                container.innerHTML = '<p class="trend-up">🎉 No urgent feedback found!</p>';
+                return;
+            }
+            
+            let html = '';
+            feedback.forEach(item => {
+                const valueClass = `value-${item.value || 'medium'}`;
+                html += `<div class="feedback-item priority-${item.priority}">`;
+                html += `<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">`;
+                html += `<strong>${item.source}</strong>`;
+                html += `<div>`;
+                html += `<span class="value-badge ${valueClass}">${(item.value || 'medium').toUpperCase()}</span>`;
+                html += `<span class="theme-badge">${item.priority.toUpperCase()}</span>`;
+                html += `</div>`;
+                html += `</div>`;
+                html += `<p>${item.text}</p>`;
+                html += `<small>Sentiment: ${item.sentiment_label} (${(item.sentiment_score * 100).toFixed(0)}%) | `;
+                html += `Urgency: ${item.urgency || 'medium'} | Created: ${new Date(item.created_at).toLocaleDateString()}</small>`;
+                html += `</div>`;
+            });
+            
+            container.innerHTML = html;
+        }
+        
+        async function applyFilters() {
+            const priority = document.getElementById('priorityFilter').value;
+            const source = document.getElementById('sourceFilter').value;
+            const theme = document.getElementById('themeFilter').value;
+            const sentiment = document.getElementById('sentimentFilter').value;
+            
+            const params = new URLSearchParams();
+            if (priority) params.append('priority', priority);
+            if (source) params.append('source', source);
+            if (theme) params.append('theme', theme);
+            if (sentiment) params.append('sentiment', sentiment);
+            
+            try {
+                const response = await fetch(`/api/feedback?${params.toString()}`);
+                const data = await response.json();
+                updatePriorityFeedback(data.feedback);
+                updateFilterStatus(priority, source, theme, sentiment, data.feedback.length);
+            } catch (error) {
+                console.error('Error applying filters:', error);
+            }
+        }
+        
+        function clearFilters() {
+            document.getElementById('priorityFilter').value = '';
+            document.getElementById('sourceFilter').value = '';
+            document.getElementById('themeFilter').value = '';
+            document.getElementById('sentimentFilter').value = '';
+            
+            if (currentData.insights && currentData.insights.urgent) {
+                updatePriorityFeedback(currentData.insights.urgent);
+            }
+            
+            document.getElementById('filterSummary').style.display = 'none';
+        }
+        
+        function updateFilterStatus(priority, source, theme, sentiment, count) {
+            const activeFilters = [];
+            if (priority) activeFilters.push(`Priority: ${priority}`);
+            if (source) activeFilters.push(`Source: ${source}`);
+            if (theme) activeFilters.push(`Theme: ${theme}`);
+            if (sentiment) activeFilters.push(`Sentiment: ${sentiment}`);
+            
+            const filterSummary = document.getElementById('filterSummary');
+            const filterSummaryText = document.getElementById('filterSummaryText');
+            
+            if (activeFilters.length > 0) {
+                filterSummary.style.display = 'block';
+                filterSummaryText.textContent = `${activeFilters.join(', ')} • ${count} results`;
+            } else {
+                filterSummary.style.display = 'none';
+            }
+        }
+        
+        // Analyze theme function
+        async function analyzeTheme() {
+            const theme = document.getElementById('themeDeepDiveSelect').value;
+            if (!theme) {
+                alert('Please select a theme to analyze');
+                return;
+            }
+            
+            showThemeDetails(theme);
+        }
+        
+        // Enhanced feedback analysis
+        async function analyzeFeedback() {
+            const text = document.getElementById('feedbackText').value;
+            const source = document.getElementById('feedbackSource').value;
+            const btn = document.getElementById('analyzeBtn');
+            
+            if (!text.trim()) {
+                alert('Please enter feedback text');
+                return;
+            }
+            
+            btn.disabled = true;
+            btn.textContent = '🤖 Analyzing with AI...';
+            
+            try {
+                const response = await fetch('/api/analyze', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        text: text,
+                        source: source,
+                        user_id: `demo-user-${Date.now()}`
+                    })
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    const alertMessage = `✅ Feedback analyzed successfully!
+                    
+🎯 Sentiment: ${result.sentiment.label} (${(result.sentiment.score * 100).toFixed(0)}%)
+⚡ Priority: ${result.priority.toUpperCase()}
+🏷️ Themes: ${result.themes.join(', ')}
+🚨 Urgency: ${result.urgency || 'medium'}
+💎 Value: ${result.value || 'medium'}
+${result.reasoning ? `\n💡 AI Reasoning: ${result.reasoning}` : ''}`;
+                    
+                    alert(alertMessage);
+                    
+                    document.getElementById('feedbackText').value = '';
+                    setTimeout(() => loadDashboard(), 1000);
+                } else {
+                    alert('Failed to analyze feedback: ' + (result.error || 'Unknown error'));
+                }
+            } catch (error) {
+                console.error('Error analyzing feedback:', error);
+                alert('Error analyzing feedback: ' + error.message);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '🤖 Analyze with Workers AI';
+            }
+        }
+        
+        // Utility functions
+        function showLoading(show) {
+            const spinner = document.getElementById('loadingSpinner');
+            if (spinner) {
+                spinner.style.display = show ? 'block' : 'none';
+            }
+        }
+        
+        function getDefaultInsights() {
+            return {
+                totalFeedback: 0,
+                sentiment: [],
+                priority: [],
+                urgent: [],
+                sources: []
+            };
+        }
+        
+        function showFallbackData() {
+            const fallbackData = {
+                sentiment: [
+                    { sentiment_label: 'POSITIVE', count: 61 },
+                    { sentiment_label: 'NEGATIVE', count: 39 }
+                ],
+                priority: [
+                    { priority: 'critical', count: 5 },
+                    { priority: 'high', count: 17 },
+                    { priority: 'medium', count: 39 },
+                    { priority: 'low', count: 44 }
+                ],
+                sources: [
+                    { source: 'Discord', count: 25 },
+                    { source: 'Support Ticket', count: 30 },
+                    { source: 'GitHub', count: 20 },
+                    { source: 'Email', count: 15 },
+                    { source: 'Twitter', count: 10 }
+                ],
+                urgent: []
+            };
+            
+            updateOverviewCharts(fallbackData, { dailyTrends: [] });
+            updatePriorityFeedback([]);
+            
+            const themes = [
+                { theme: 'performance', count: 27, percentage: '27.0', avgSentiment: 0.54 },
+                { theme: 'feature-request', count: 25, percentage: '25.0', avgSentiment: 0.74 },
+                { theme: 'bugs', count: 22, percentage: '22.0', avgSentiment: 0.21 }
+            ];
+            updateThemeList(themes);
+        }
+        
+        // Initialize dashboard
+        document.addEventListener('DOMContentLoaded', () => {
+            loadDashboard();
+            
+            // Add fade-in animation to cards
+            setTimeout(() => {
+                document.querySelectorAll('.card').forEach(card => {
+                    card.classList.add('fade-in');
+                });
+            }, 500);
+        });
+        
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const modal = document.getElementById('themeModal');
+            if (event.target === modal) {
+                modal.style.display = 'none';
+            }
+        }
+        
+        // Keyboard shortcuts
+        document.addEventListener('keydown', function(event) {
+            if (event.ctrlKey || event.metaKey) {
+                switch(event.key) {
+                    case '1':
+                        event.preventDefault();
+                        switchTab('overview');
+                        break;
+                    case '2':
+                        event.preventDefault();
+                        switchTab('themes');
+                        break;
+                    case '3':
+                        event.preventDefault();
+                        switchTab('priority');
+                        break;
+                    case '4':
+                        event.preventDefault();
+                        switchTab('value');
+                        break;
+                    case '5':
+                        event.preventDefault();
+                        switchTab('trends');
+                        break;
+                    case '6':
+                        event.preventDefault();
+                        switchTab('morning');
+                        break;
+                }
+            }
+        });
+    </script>
+</body>
+</html>

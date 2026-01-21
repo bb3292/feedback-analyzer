@@ -1,0 +1,130 @@
+-- Enhanced Mock Data Generator - 100+ realistic feedback entries
+-- Run: wrangler d1 execute feedback-db --file=generate-mock-data-100.sql
+
+-- Clear existing data first
+DELETE FROM feedback;
+
+-- Performance & Speed Issues (30 entries with varied timestamps)
+INSERT INTO feedback (text, source, user_id, sentiment_score, sentiment_label, themes, priority, created_at) VALUES
+('Dashboard takes 45 seconds to load, this is unacceptable for production URGENT', 'Support Ticket', 'enterprise_user_001', 0.05, 'NEGATIVE', '["performance", "dashboard"]', 'high', datetime('now', '-1 hour')),
+('API response times have improved significantly after the latest update', 'Email', 'dev_user_042', 0.85, 'POSITIVE', '["performance", "api"]', 'low', datetime('now', '-2 hours')),
+('Workers deployment is lightning fast now, great job team!', 'Discord', 'power_user_123', 0.92, 'POSITIVE', '["performance", "deployment"]', 'low', datetime('now', '-3 hours')),
+('Getting timeout errors on large file uploads, need urgent fix NOW', 'GitHub', 'enterprise_user_002', 0.1, 'NEGATIVE', '["performance", "uploads"]', 'high', datetime('now', '-4 hours')),
+('CDN performance in Asia is terrible, 10+ second load times', 'Support Ticket', 'global_user_001', 0.08, 'NEGATIVE', '["performance", "cdn"]', 'high', datetime('now', '-5 hours')),
+('Love how fast the new search feature is', 'Twitter', 'casual_user_001', 0.88, 'POSITIVE', '["performance", "search"]', 'low', datetime('now', '-1 day', '-6 hours')),
+('Database queries are slow during peak hours', 'Email', 'enterprise_user_003', 0.25, 'NEGATIVE', '["performance", "database"]', 'medium', datetime('now', '-1 day', '-5 hours')),
+('Page load speed has doubled since last month, excellent work', 'Discord', 'power_user_124', 0.9, 'POSITIVE', '["performance"]', 'low', datetime('now', '-1 day', '-4 hours')),
+('Mobile app crashes when loading large datasets', 'Support Ticket', 'mobile_user_001', 0.15, 'NEGATIVE', '["performance", "mobile", "bugs"]', 'high', datetime('now', '-1 day', '-3 hours')),
+('Workers AI inference time is impressive, under 100ms', 'GitHub', 'ai_developer_001', 0.87, 'POSITIVE', '["performance", "ai"]', 'low', datetime('now', '-1 day', '-2 hours')),
+('Slow response times affecting our production deployment', 'Email', 'enterprise_user_004', 0.12, 'NEGATIVE', '["performance", "deployment"]', 'high', datetime('now', '-2 days', '-1 hour')),
+('Cache performance improvements are noticeable', 'Discord', 'dev_user_043', 0.82, 'POSITIVE', '["performance", "cache"]', 'low', datetime('now', '-2 days')),
+('Analytics dashboard freezes with large date ranges', 'Support Ticket', 'analytics_user_001', 0.2, 'NEGATIVE', '["performance", "analytics"]', 'medium', datetime('now', '-2 days', '+1 hour')),
+('Real-time updates are now instant, great improvement', 'Twitter', 'power_user_125', 0.89, 'POSITIVE', '["performance", "realtime"]', 'low', datetime('now', '-2 days', '+2 hours')),
+('Image optimization reduced load times by 60%', 'Email', 'frontend_dev_001', 0.91, 'POSITIVE', '["performance", "images"]', 'low', datetime('now', '-2 days', '+3 hours')),
+('Experiencing lag in the admin panel during bulk operations', 'GitHub', 'admin_user_001', 0.3, 'NEGATIVE', '["performance", "admin"]', 'medium', datetime('now', '-3 days', '-2 hours')),
+('WebSocket connections are much more stable now', 'Discord', 'realtime_dev_001', 0.85, 'POSITIVE', '["performance", "websockets"]', 'low', datetime('now', '-3 days', '-1 hour')),
+('Video streaming quality drops during peak hours', 'Support Ticket', 'streaming_user_001', 0.25, 'NEGATIVE', '["performance", "streaming"]', 'medium', datetime('now', '-3 days')),
+('Background job processing is now 3x faster', 'Email', 'backend_dev_001', 0.88, 'POSITIVE', '["performance", "jobs"]', 'low', datetime('now', '-3 days', '+1 hour')),
+('Search indexing takes too long for large repositories', 'GitHub', 'enterprise_user_005', 0.28, 'NEGATIVE', '["performance", "search"]', 'medium', datetime('now', '-3 days', '+2 hours')),
+('Edge computing latency is excellent worldwide', 'Twitter', 'global_dev_001', 0.9, 'POSITIVE', '["performance", "edge"]', 'low', datetime('now', '-4 days', '-3 hours')),
+('Memory usage spikes during data processing', 'Discord', 'data_engineer_001', 0.22, 'NEGATIVE', '["performance", "memory"]', 'medium', datetime('now', '-4 days', '-2 hours')),
+('Compression algorithms improved download speeds significantly', 'Email', 'optimization_dev_001', 0.86, 'POSITIVE', '["performance", "compression"]', 'low', datetime('now', '-4 days', '-1 hour')),
+('Load balancer not distributing traffic evenly', 'Support Ticket', 'devops_user_001', 0.18, 'NEGATIVE', '["performance", "infrastructure"]', 'high', datetime('now', '-4 days')),
+('Auto-scaling works perfectly during traffic spikes', 'GitHub', 'cloud_architect_001', 0.92, 'POSITIVE', '["performance", "scaling"]', 'low', datetime('now', '-5 days', '-2 hours')),
+('API latency increased significantly after last update', 'Email', 'api_user_003', 0.24, 'NEGATIVE', '["performance", "api"]', 'medium', datetime('now', '-5 days', '-1 hour')),
+('D1 database queries are blazing fast', 'Discord', 'database_user_001', 0.89, 'POSITIVE', '["performance", "database", "d1"]', 'low', datetime('now', '-5 days')),
+('KV storage retrieval is incredibly fast', 'Twitter', 'kv_user_001', 0.87, 'POSITIVE', '["performance", "kv", "storage"]', 'low', datetime('now', '-6 days', '-1 hour')),
+('R2 storage upload speeds are excellent', 'GitHub', 'storage_user_001', 0.88, 'POSITIVE', '["performance", "r2", "storage"]', 'low', datetime('now', '-6 days')),
+('Workflows execution time has improved dramatically', 'Support Ticket', 'workflow_user_001', 0.86, 'POSITIVE', '["performance", "workflows"]', 'low', datetime('now', '-6 days', '+1 hour'));
+
+-- Bug Reports & Issues (25 entries)
+INSERT INTO feedback (text, source, user_id, sentiment_score, sentiment_label, themes, priority, created_at) VALUES
+('Critical security vulnerability in authentication system URGENT', 'Email', 'security_researcher_001', 0.02, 'NEGATIVE', '["bugs", "security"]', 'high', datetime('now', '-30 minutes')),
+('Payment processing fails for international cards', 'Support Ticket', 'payment_user_001', 0.08, 'NEGATIVE', '["bugs", "payments"]', 'high', datetime('now', '-1 hour')),
+('Fixed the CSS rendering issue, thanks for the quick patch', 'GitHub', 'frontend_dev_002', 0.8, 'POSITIVE', '["bugs", "frontend"]', 'low', datetime('now', '-2 hours')),
+('Data export feature corrupts CSV files with special characters', 'Discord', 'data_analyst_001', 0.15, 'NEGATIVE', '["bugs", "export"]', 'medium', datetime('now', '-1 day', '-3 hours')),
+('Login redirects to 404 page after password reset', 'Support Ticket', 'user_support_001', 0.12, 'NEGATIVE', '["bugs", "authentication"]', 'high', datetime('now', '-1 day', '-2 hours')),
+('Mobile notifications not working on iOS 17', 'Twitter', 'mobile_user_002', 0.2, 'NEGATIVE', '["bugs", "mobile", "notifications"]', 'medium', datetime('now', '-1 day', '-1 hour')),
+('API returns 500 error for valid requests randomly', 'GitHub', 'api_user_001', 0.1, 'NEGATIVE', '["bugs", "api"]', 'high', datetime('now', '-1 day')),
+('Dark mode toggle breaks dashboard layout', 'Discord', 'ui_user_001', 0.25, 'NEGATIVE', '["bugs", "ui", "darkmode"]', 'medium', datetime('now', '-2 days', '-4 hours')),
+('Webhook delivery fails silently, no error logs', 'Email', 'integration_dev_001', 0.18, 'NEGATIVE', '["bugs", "webhooks"]', 'medium', datetime('now', '-2 days', '-3 hours')),
+('Form validation allows invalid email formats', 'Support Ticket', 'qa_tester_001', 0.22, 'NEGATIVE', '["bugs", "validation"]', 'medium', datetime('now', '-2 days', '-2 hours')),
+('Memory leak in real-time chat component', 'GitHub', 'frontend_dev_003', 0.16, 'NEGATIVE', '["bugs", "memory", "chat"]', 'high', datetime('now', '-2 days', '-1 hour')),
+('Timezone conversion incorrect for daylight saving', 'Discord', 'datetime_user_001', 0.28, 'NEGATIVE', '["bugs", "timezone"]', 'medium', datetime('now', '-2 days')),
+('File upload progress bar shows incorrect percentage', 'Twitter', 'ux_user_001', 0.35, 'NEGATIVE', '["bugs", "uploads", "ui"]', 'low', datetime('now', '-3 days', '-2 hours')),
+('Database connection pool exhaustion during load tests', 'Email', 'performance_tester_001', 0.14, 'NEGATIVE', '["bugs", "database", "performance"]', 'high', datetime('now', '-3 days', '-1 hour')),
+('Search results pagination broken on mobile', 'Support Ticket', 'mobile_user_003', 0.24, 'NEGATIVE', '["bugs", "search", "mobile"]', 'medium', datetime('now', '-3 days')),
+('CORS headers missing for subdomain requests', 'GitHub', 'cors_dev_001', 0.19, 'NEGATIVE', '["bugs", "cors", "api"]', 'medium', datetime('now', '-3 days', '+1 hour')),
+('Analytics tracking double-counts page views', 'Discord', 'analytics_user_002', 0.21, 'NEGATIVE', '["bugs", "analytics"]', 'medium', datetime('now', '-4 days', '-1 hour')),
+('Email templates render incorrectly in Outlook', 'Email', 'email_dev_001', 0.26, 'NEGATIVE', '["bugs", "email", "templates"]', 'medium', datetime('now', '-4 days')),
+('Rate limiting blocks legitimate API usage', 'Twitter', 'api_user_002', 0.17, 'NEGATIVE', '["bugs", "ratelimiting", "api"]', 'medium', datetime('now', '-4 days', '+1 hour')),
+('SSL certificate renewal failed automatically', 'Support Ticket', 'devops_user_002', 0.13, 'NEGATIVE', '["bugs", "ssl", "infrastructure"]', 'high', datetime('now', '-4 days', '+2 hours')),
+('Workers deployment fails intermittently', 'GitHub', 'workers_user_001', 0.15, 'NEGATIVE', '["bugs", "workers", "deployment"]', 'high', datetime('now', '-5 days', '-2 hours')),
+('D1 database connection errors during high traffic', 'Discord', 'd1_user_001', 0.16, 'NEGATIVE', '["bugs", "d1", "database"]', 'high', datetime('now', '-5 days', '-1 hour')),
+('KV namespace binding errors in production', 'Email', 'kv_dev_001', 0.17, 'NEGATIVE', '["bugs", "kv", "bindings"]', 'medium', datetime('now', '-5 days')),
+('R2 bucket CORS configuration not working', 'Support Ticket', 'r2_user_001', 0.19, 'NEGATIVE', '["bugs", "r2", "cors"]', 'medium', datetime('now', '-5 days', '+1 hour')),
+('Workflows state machine stuck in retry loop', 'GitHub', 'workflows_user_001', 0.14, 'NEGATIVE', '["bugs", "workflows", "state"]', 'high', datetime('now', '-6 days'));
+
+-- Feature Requests (30 entries)
+INSERT INTO feedback (text, source, user_id, sentiment_score, sentiment_label, themes, priority, created_at) VALUES
+('Please add dark mode support, my eyes are burning', 'Discord', 'night_owl_001', 0.4, 'NEGATIVE', '["feature-request", "ui", "darkmode"]', 'medium', datetime('now', '-1 hour')),
+('Would love to see GraphQL API support', 'GitHub', 'graphql_dev_001', 0.75, 'POSITIVE', '["feature-request", "api", "graphql"]', 'medium', datetime('now', '-2 hours')),
+('Bulk operations for user management would save hours', 'Email', 'admin_user_002', 0.7, 'POSITIVE', '["feature-request", "admin", "bulk"]', 'medium', datetime('now', '-1 day', '-1 hour')),
+('Real-time collaboration like Google Docs please!', 'Twitter', 'collab_user_001', 0.8, 'POSITIVE', '["feature-request", "collaboration", "realtime"]', 'medium', datetime('now', '-1 day')),
+('Export data to multiple formats (JSON, XML, YAML)', 'Support Ticket', 'data_user_001', 0.65, 'POSITIVE', '["feature-request", "export", "formats"]', 'low', datetime('now', '-1 day', '+1 hour')),
+('Two-factor authentication is essential for security', 'Email', 'security_user_001', 0.72, 'POSITIVE', '["feature-request", "security", "2fa"]', 'high', datetime('now', '-2 days', '-2 hours')),
+('Mobile app needs offline mode for field work', 'Discord', 'field_worker_001', 0.68, 'POSITIVE', '["feature-request", "mobile", "offline"]', 'medium', datetime('now', '-2 days', '-1 hour')),
+('Advanced search filters would be incredibly useful', 'GitHub', 'search_power_user_001', 0.78, 'POSITIVE', '["feature-request", "search", "filters"]', 'medium', datetime('now', '-2 days')),
+('Webhook retry mechanism for failed deliveries', 'Twitter', 'webhook_dev_001', 0.73, 'POSITIVE', '["feature-request", "webhooks", "reliability"]', 'medium', datetime('now', '-2 days', '+1 hour')),
+('Custom dashboard widgets for different user roles', 'Support Ticket', 'dashboard_user_001', 0.76, 'POSITIVE', '["feature-request", "dashboard", "customization"]', 'low', datetime('now', '-3 days', '-1 hour')),
+('API versioning to maintain backward compatibility', 'Email', 'api_architect_001', 0.74, 'POSITIVE', '["feature-request", "api", "versioning"]', 'medium', datetime('now', '-3 days')),
+('Automated testing integration with CI/CD pipelines', 'GitHub', 'devops_user_003', 0.79, 'POSITIVE', '["feature-request", "testing", "cicd"]', 'medium', datetime('now', '-3 days', '+1 hour')),
+('Multi-language support for international users', 'Discord', 'i18n_user_001', 0.71, 'POSITIVE', '["feature-request", "i18n", "localization"]', 'medium', datetime('now', '-3 days', '+2 hours')),
+('Scheduled reports via email would be amazing', 'Twitter', 'reporting_user_001', 0.82, 'POSITIVE', '["feature-request", "reports", "scheduling"]', 'low', datetime('now', '-4 days', '-2 hours')),
+('Single sign-on integration with enterprise systems', 'Email', 'enterprise_user_006', 0.77, 'POSITIVE', '["feature-request", "sso", "enterprise"]', 'high', datetime('now', '-4 days', '-1 hour')),
+('Drag and drop file upload interface', 'Support Ticket', 'ux_user_002', 0.69, 'POSITIVE', '["feature-request", "uploads", "ui"]', 'low', datetime('now', '-4 days')),
+('Advanced analytics with custom metrics', 'GitHub', 'analytics_user_003', 0.81, 'POSITIVE', '["feature-request", "analytics", "metrics"]', 'medium', datetime('now', '-4 days', '+1 hour')),
+('Team collaboration features like Slack integration', 'Discord', 'team_lead_001', 0.75, 'POSITIVE', '["feature-request", "collaboration", "integrations"]', 'medium', datetime('now', '-5 days', '-1 hour')),
+('Automated backup and disaster recovery', 'Twitter', 'backup_admin_001', 0.73, 'POSITIVE', '["feature-request", "backup", "disaster-recovery"]', 'high', datetime('now', '-5 days')),
+('Custom branding options for white-label solutions', 'Email', 'partner_user_001', 0.76, 'POSITIVE', '["feature-request", "branding", "whitelabel"]', 'medium', datetime('now', '-5 days', '+1 hour')),
+('Machine learning insights for usage patterns', 'Support Ticket', 'ml_user_001', 0.84, 'POSITIVE', '["feature-request", "ml", "insights"]', 'low', datetime('now', '-5 days', '+2 hours')),
+('Progressive web app support for better mobile experience', 'GitHub', 'pwa_dev_001', 0.78, 'POSITIVE', '["feature-request", "pwa", "mobile"]', 'medium', datetime('now', '-6 days', '-2 hours')),
+('Audit logs for compliance and security tracking', 'Discord', 'compliance_user_001', 0.72, 'POSITIVE', '["feature-request", "audit", "compliance"]', 'high', datetime('now', '-6 days', '-1 hour')),
+('Keyboard shortcuts for power users', 'Twitter', 'power_user_126', 0.8, 'POSITIVE', '["feature-request", "shortcuts", "productivity"]', 'low', datetime('now', '-6 days')),
+('Integration with popular project management tools', 'Email', 'pm_user_001', 0.77, 'POSITIVE', '["feature-request", "integrations", "project-management"]', 'medium', datetime('now', '-6 days', '+1 hour')),
+('Workers AI model selection for custom use cases', 'GitHub', 'ai_dev_002', 0.79, 'POSITIVE', '["feature-request", "ai", "workers-ai"]', 'medium', datetime('now', '-7 days', '-1 hour')),
+('D1 database backup and restore functionality', 'Discord', 'd1_admin_001', 0.74, 'POSITIVE', '["feature-request", "d1", "backup"]', 'high', datetime('now', '-7 days')),
+('KV namespace analytics and monitoring', 'Support Ticket', 'kv_admin_001', 0.76, 'POSITIVE', '["feature-request", "kv", "analytics"]', 'medium', datetime('now', '-7 days', '+1 hour')),
+('R2 storage lifecycle management policies', 'Twitter', 'r2_admin_001', 0.75, 'POSITIVE', '["feature-request", "r2", "lifecycle"]', 'medium', datetime('now', '-7 days', '+2 hours')),
+('Workflows visual designer in dashboard', 'Email', 'workflows_admin_001', 0.78, 'POSITIVE', '["feature-request", "workflows", "ui"]', 'low', datetime('now', '-7 days', '+3 hours'));
+
+-- Documentation & UX (15 entries)
+INSERT INTO feedback (text, source, user_id, sentiment_score, sentiment_label, themes, priority, created_at) VALUES
+('Documentation is outdated and missing key examples', 'GitHub', 'doc_reader_001', 0.25, 'NEGATIVE', '["documentation", "examples"]', 'medium', datetime('now', '-1 hour')),
+('New developer onboarding guide is excellent!', 'Discord', 'new_dev_001', 0.88, 'POSITIVE', '["documentation", "onboarding"]', 'low', datetime('now', '-1 day', '-1 hour')),
+('API reference needs more code samples in different languages', 'Twitter', 'polyglot_dev_001', 0.35, 'NEGATIVE', '["documentation", "api", "examples"]', 'medium', datetime('now', '-1 day')),
+('Tutorial videos are super helpful for beginners', 'Email', 'video_learner_001', 0.89, 'POSITIVE', '["documentation", "tutorials", "videos"]', 'low', datetime('now', '-2 days', '-2 hours')),
+('Search functionality in docs is broken', 'Support Ticket', 'doc_searcher_001', 0.2, 'NEGATIVE', '["documentation", "search", "bugs"]', 'medium', datetime('now', '-2 days', '-1 hour')),
+('Interactive examples in documentation are brilliant', 'GitHub', 'interactive_learner_001', 0.91, 'POSITIVE', '["documentation", "interactive", "examples"]', 'low', datetime('now', '-2 days')),
+('UI is confusing for first-time users', 'Discord', 'newbie_user_001', 0.3, 'NEGATIVE', '["ui-ux", "onboarding"]', 'medium', datetime('now', '-3 days', '-1 hour')),
+('Love the new clean interface design', 'Twitter', 'design_lover_001', 0.87, 'POSITIVE', '["ui-ux", "design"]', 'low', datetime('now', '-3 days')),
+('Mobile responsiveness needs improvement', 'Email', 'mobile_user_004', 0.28, 'NEGATIVE', '["ui-ux", "mobile", "responsive"]', 'medium', datetime('now', '-3 days', '+1 hour')),
+('Accessibility features are well implemented', 'Support Ticket', 'a11y_user_001', 0.85, 'POSITIVE', '["ui-ux", "accessibility"]', 'low', datetime('now', '-4 days', '-1 hour')),
+('Error messages are cryptic and unhelpful', 'GitHub', 'error_handler_001', 0.22, 'NEGATIVE', '["ui-ux", "errors", "messaging"]', 'medium', datetime('now', '-4 days')),
+('Tooltips and help text are very informative', 'Discord', 'help_seeker_001', 0.83, 'POSITIVE', '["ui-ux", "help", "tooltips"]', 'low', datetime('now', '-4 days', '+1 hour')),
+('Navigation menu is cluttered and hard to use', 'Twitter', 'nav_critic_001', 0.26, 'NEGATIVE', '["ui-ux", "navigation"]', 'medium', datetime('now', '-5 days', '-1 hour')),
+('Color scheme is easy on the eyes', 'Email', 'color_appreciator_001', 0.81, 'POSITIVE', '["ui-ux", "colors", "design"]', 'low', datetime('now', '-5 days')),
+('Loading states and animations are smooth', 'Support Ticket', 'animation_fan_001', 0.86, 'POSITIVE', '["ui-ux", "animations", "loading"]', 'low', datetime('now', '-5 days', '+1 hour'));
+
+-- Additional miscellaneous feedback to reach 100+ (10 entries)
+INSERT INTO feedback (text, source, user_id, sentiment_score, sentiment_label, themes, priority, created_at) VALUES
+('Security audit logs would help with compliance requirements', 'Email', 'compliance_officer_001', 0.68, 'POSITIVE', '["security", "compliance", "audit"]', 'high', datetime('now', '-1 day', '-2 hours')),
+('Rate limiting documentation is unclear', 'GitHub', 'rate_limit_user_001', 0.32, 'NEGATIVE', '["documentation", "ratelimiting"]', 'medium', datetime('now', '-2 days', '-1 hour')),
+('Workers pricing calculator would be helpful', 'Discord', 'cost_analyst_001', 0.72, 'POSITIVE', '["pricing", "tools"]', 'low', datetime('now', '-3 days', '-2 hours')),
+('Global edge network coverage map is impressive', 'Twitter', 'network_admin_001', 0.9, 'POSITIVE', '["infrastructure", "global"]', 'low', datetime('now', '-4 days', '-1 hour')),
+('Support response time could be faster during emergencies', 'Support Ticket', 'urgent_user_001', 0.38, 'NEGATIVE', '["support", "response-time"]', 'medium', datetime('now', '-5 days', '-2 hours')),
+('Community forums are a great resource for learning', 'Discord', 'community_member_002', 0.86, 'POSITIVE', '["community", "support"]', 'low', datetime('now', '-6 days', '-1 hour')),
+('API rate limit errors need better error messages', 'GitHub', 'api_developer_002', 0.28, 'NEGATIVE', '["api", "errors", "ratelimiting"]', 'medium', datetime('now', '-6 days')),
+('Beta program access would be valuable for early feedback', 'Email', 'early_adopter_001', 0.75, 'POSITIVE', '["beta", "feedback"]', 'low', datetime('now', '-7 days', '-1 hour')),
+('Workers bindings setup process is straightforward', 'Twitter', 'workers_newbie_001', 0.83, 'POSITIVE', '["workers", "bindings", "onboarding"]', 'low', datetime('now', '-7 days')),
+('D1 database query performance is excellent', 'Discord', 'd1_developer_001', 0.88, 'POSITIVE', '["d1", "database", "performance"]', 'low', datetime('now', '-7 days', '+1 hour'));
